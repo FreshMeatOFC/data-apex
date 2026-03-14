@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Apex | Engenharia de Processos e Tecnologia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           1. RESET E TIPOGRAFIA
+        ========================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #050505;
+            color: #e0e6ed;
+            overflow-x: hidden;
+        }
+
+        .highlight {
+            color: #ff6600;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 80px 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* =========================================
+           2. O CANVAS ANIMADO (Fundo)
+        ========================================= */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: auto;
+        }
+
+        /* Removi o fundo preto do rodapé. Agora é só uma película leve para leitura */
+        .canvas-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(5, 5, 5, 0.4);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* =========================================
+           3. SEÇÕES DO SITE
+        ========================================= */
+        .hero-section {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 700px;
+            padding: 20px;
+            pointer-events: auto;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            color: #c5c6c7;
+            margin-bottom: 40px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: #ff6600;
+            color: #050505;
+            padding: 16px 32px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(255, 102, 0, 0.3);
+        }
+
+        .cta-button:hover {
+            background: #e65c00;
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(255, 102, 0, 0.6);
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .service-card {
+            background: rgba(17, 18, 24, 0.85);
+            backdrop-filter: blur(5px);
+            padding: 40px 30px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #1f2833;
+            transition: transform 0.3s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            border-color: #ff6600;
+        }
+
+        .service-card h3 {
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .profile-section {
+            background: rgba(11, 12, 16, 0.8);
+            backdrop-filter: blur(5px);
+            border-top: 1px solid #1f2833;
+            border-bottom: 1px solid #1f2833;
+            position: relative;
+            z-index: 2;
+        }
+
+        .profile-container {
+            text-align: center;
+            max-width: 800px;
+        }
+
+        .profile-text p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #c5c6c7;
+            margin-bottom: 20px;
+        }
+
+        .pricing-section {
+            position: relative;
+            z-index: 2;
+            background: transparent;
+        }
+
+        .pricing-grid {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .pricing-card {
+            background: rgba(17, 18, 24, 0.85);
+            backdrop-filter: blur(5px);
+            padding: 40px;
+            border-radius: 16px;
+            width: 350px;
+            border: 1px solid #1f2833;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pricing-card.featured {
+            border-color: #ff6600;
+            transform: scale(1.05);
+            position: relative;
+            box-shadow: 0 10px 40px rgba(255, 102, 0, 0.1);
+        }
+
+        .badge {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ff6600;
+            color: #050505;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.85rem;
+        }
+
+        .price {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 20px 0;
+            color: #ffffff;
+        }
+
+        .desc {
+            color: #a0aab2;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        ul {
+            list-style: none;
+            margin-bottom: 40px;
+            flex-grow: 1;
+        }
+
+        ul li {
+            margin-bottom: 15px;
+            color: #c5c6c7;
+        }
+
+        button {
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #ffffff;
+            border: 1px solid #1f2833;
+        }
+
+        .btn-outline:hover {
+            border-color: #ffffff;
+        }
+
+        .btn-primary {
+            background: #ff6600;
+            color: #050505;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #e65c00;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 80px 20px;
+            background: rgba(11, 12, 16, 0.9);
+            position: relative;
+            z-index: 2;
+        }
+
+        .contact-info {
+            margin: 30px 0;
+            font-size: 1.2rem;
+            color: #c5c6c7;
+        }
+
+        .btn-whatsapp {
+            display: inline-block;
+            background: #25D366;
+            color: white;
+            padding: 16px 32px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="canvas-overlay"></div>
+
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>Transformando Dados em <span class="highlight">Resultados</span></h1>
+            <p>A Data Apex otimiza rotinas operacionais e desenvolve soluções sob medida em automação, dashboards e
+                aplicativos para escalar o seu negócio.</p>
+            <a href="#planos" class="cta-button">Conheça Nossas Soluções</a>
+        </div>
+    </section>
+
+    <section class="container">
+        <h2>Engenharia de <span class="highlight">Processos e Tecnologia</span></h2>
+        <div class="services-grid">
+            <div class="service-card">
+                <span class="icon highlight">⚙️</span>
+                <h3>Automação com Python</h3>
+                <p>Eliminamos tarefas manuais e repetitivas para que sua equipe foque no que importa.</p>
+            </div>
+            <div class="service-card">
+                <span class="icon highlight">📊</span>
+                <h3>Dashboards Inteligentes</h3>
+                <p>Visualização de dados clara e estratégica para tomadas de decisão rápidas.</p>
+            </div>
+            <div class="service-card">
+                <span class="icon highlight">📱</span>
+                <h3>Desenvolvimento AppSheet</h3>
+                <p>Aplicativos internos customizados para gerenciar sua operação de ponta a ponta.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-section">
+        <div class="container profile-container">
+            <h2>Quem está por trás da <span class="highlight">Data Apex?</span></h2>
+            <div class="profile-text">
+                <p>Sou <strong>Igor Pimentel</strong>, fundador e desenvolvedor principal. Minha sólida base de atuação
+                    técnica me ensinou o valor inegociável da precisão, do mapeamento de processos e da mitigação de
+                    falhas críticas.</p>
+                <p>Hoje, aplico essa mesma engenharia rigorosa e visão analítica no desenvolvimento de software. Seja
+                    estruturando bancos de dados ou criando automações complexas, o objetivo é um só: garantir que a sua
+                    operação rode com segurança, eficiência máxima e zero gargalos.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="planos" class="pricing-section">
+        <div class="container">
+            <h2>Invista na sua <span class="highlight">Escala</span></h2>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>🚀 Start</h3>
+                    <div class="price">R$ 800</div>
+                    <p class="desc">Soluções rápidas e pontuais para gargalos imediatos.</p>
+                    <ul>
+                        <li>✔️ Automações Básicas</li>
+                        <li>✔️ AppSheet Básico</li>
+                        <li>✔️ 1 Dashboard Estratégico</li>
+                        <li>✔️ Suporte via E-mail</li>
+                    </ul>
+                    <button href="https://wa.me/5521965534388" class="btn-outline">Escolher Start</button>
+                </div>
+
+                <div class="pricing-card featured">
+                    <div class="badge">Mais Escolhido</div>
+                    <h3>💎 Apex Estratégico</h3>
+                    <div class="price">R$ 1.300</div>
+                    <p class="desc">Transformação digital completa para estruturar seu negócio.</p>
+                    <ul>
+                        <li>✔️ Automações Avançadas</li>
+                        <li>✔️ AppSheet Customizado</li>
+                        <li>✔️ Múltiplos Dashboards</li>
+                        <li>✔️ Suporte Prioritário (WhatsApp)</li>
+                    </ul>
+                    <button href="https://wa.me/5521965534388" class="btn-primary">Assinar Estratégico</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <h2>Pronto para otimizar seus processos?</h2>
+        <p>Vamos tomar um café virtual e desenhar a melhor solução para você.</p>
+        <div class="contact-info">
+            <p>✉️ dataapex25@gmail.com | 📱 (21) 96553-4388</p>
+        </div>
+        <a href="https://wa.me/5521965534388" target="_blank" class="btn-whatsapp">Falar no WhatsApp</a>
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let points = [];
+        const spacing = 15;
+        let ripples = [];
+
+        let mouseX = -1000;
+        let mouseY = -1000;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        window.addEventListener('mouseout', () => {
+            mouseX = -1000;
+            mouseY = -1000;
+        });
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initPoints();
+        }
+
+        function initPoints() {
+            points = [];
+            const cols = Math.floor(width / spacing) + 2;
+            const rows = Math.floor(height / spacing) + 2;
+
+            for (let i = 0; i < cols; i++) {
+                points[i] = [];
+                for (let j = 0; j < rows; j++) {
+                    points[i][j] = {
+                        x: i * spacing - spacing / 2,
+                        baseY: j * spacing - spacing / 2,
+                        y: 0,
+                        glow: 0,
+                        targetGlow: 0
+                    };
+                }
+            }
+        }
+
+        setInterval(() => {
+            if (points.length === 0) return;
+
+            for (let k = 0; k < 5; k++) {
+                const i = Math.floor(Math.random() * points.length);
+                const j = Math.floor(Math.random() * points[0].length);
+
+                if (points[i] && points[i][j]) {
+                    points[i][j].targetGlow = 1.5;
+
+                    setTimeout(() => {
+                        if (points[i] && points[i][j]) points[i][j].targetGlow = 0;
+                    }, 2000 + Math.random() * 2000);
+                }
+            }
+        }, 200);
+
+        canvas.addEventListener('mousedown', (e) => {
+            ripples.push({
+                x: e.clientX,
+                y: e.clientY,
+                radius: 0,
+                maxRadius: Math.max(width, height),
+                speed: 6,
+                force: 50
+            });
+        });
+
+        function animate() {
+            ctx.fillStyle = '#050505';
+            ctx.fillRect(0, 0, width, height);
+
+            const time = Date.now() * 0.0005;
+
+            ripples.forEach(r => r.radius += r.speed);
+            ripples = ripples.filter(r => r.radius < r.maxRadius);
+
+            // NOVO: Lista para guardar quais dots estão brilhando agora
+            let activeLanterns = [];
+
+            for (let i = 0; i < points.length; i++) {
+                for (let j = 0; j < points[i].length; j++) {
+                    let p = points[i][j];
+
+                    let waveOffset = Math.sin(p.x * 0.01 + time) * 8 + Math.cos(p.baseY * 0.01 + time * 0.8) * 8;
+
+                    let rippleOffset = 0;
+                    ripples.forEach(r => {
+                        const dist = Math.hypot(p.x - r.x, p.baseY - r.y);
+                        if (dist < r.radius && dist > r.radius - 150) {
+                            const intensity = (1 - (r.radius - dist) / 150);
+                            rippleOffset -= Math.sin(intensity * Math.PI) * r.force;
+                        }
+                    });
+
+                    // Mouse empurra a malha em uma área menor (100px em vez de 150px)
+                    const mouseDist = Math.hypot(p.x - mouseX, p.baseY - mouseY);
+                    let mouseOffset = 0;
+                    if (mouseDist < 125) {
+                        mouseOffset = (125 - mouseDist) * 0.1;
+                    }
+
+                    p.y = p.baseY + waveOffset + rippleOffset + mouseOffset;
+                    p.glow += (p.targetGlow - p.glow) * 0.01;
+
+                    // Se o dot estiver aceso, adiciona na lista de lanternas
+                    if (p.glow > 0.05) {
+                        activeLanterns.push(p);
+                    }
+                }
+            }
+
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i < points.length - 1; i++) {
+                for (let j = 0; j < points[i].length - 1; j++) {
+                    let p = points[i][j];
+                    let right = points[i + 1][j];
+                    let bottom = points[i][j + 1];
+
+                    // 1. LANTERNA DO MOUSE (Diminuída de 200 para 100)
+                    const distToMouse = Math.hypot(p.x - mouseX, p.y - mouseY);
+                    const mouseGlow = distToMouse < 150 ? (150 - distToMouse) / 150 : 0;
+
+                    // 2. LANTERNA DOS DOTS (Aumentada, agora ilumina um raio de 120px)
+                    let dotLanternGlow = 0;
+                    for (let lantern of activeLanterns) {
+                        let distToLantern = Math.hypot(p.x - lantern.x, p.y - lantern.y);
+                        if (distToLantern < 100) {
+                            dotLanternGlow = Math.max(dotLanternGlow, ((100 - distToLantern) / 100) * lantern.glow);
+                        }
+                    }
+
+                    // A linha acende se estiver perto do mouse OU de um dot brilhando
+                    let lineAlpha = Math.max(0.01, dotLanternGlow, mouseGlow * 0.8);
+
+                    if (lineAlpha > 0.02) {
+                        ctx.strokeStyle = `rgba(255, 102, 0, ${lineAlpha})`;
+
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(right.x, right.y);
+                        ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(bottom.x, bottom.y);
+                        ctx.stroke();
+                    }
+
+                    // Desenho do dot sólido e do halo de luz
+                    let dotAlpha = Math.max(p.glow, mouseGlow * 0.5);
+                    if (dotAlpha > 0.1) {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, dotAlpha * 25, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255, 102, 0, ${dotAlpha * 0.3})`;
+                        ctx.fill();
+
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, dotAlpha * 1.5, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255, 102, 0, ${dotAlpha})`;
+                        ctx.fill();
+                    }
+                }
+            }
+
+            // O Fundo da luz do mouse (Diminuído de 300 para 150)
+            if (mouseX > 0) {
+                let gradient = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, 300);
+                gradient.addColorStop(0, 'rgba(255, 102, 0, 0.4)');
+                gradient.addColorStop(1, 'rgba(255, 102, 0, 0)');
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(mouseX, mouseY, 300, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        animate();
+    </script>
+</body>
+
+</html>
